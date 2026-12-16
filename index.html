@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MySpace — Personal Notes &amp; File Storage</title>
+<meta name="description" content="MySpace demo: private self-chat, notes with collections, file list, offline search and reminders. Data stays in your browser.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#f6f1e7; --bg2:#efe6d4; --surface:#fffdf8; --surface2:#fff8ec;
+    --ink:#1e2a2a; --muted:#6b7a76; --line:#e5d9c3;
+    --teal:#0f766e; --teal2:#14b8a6; --coral:#f9734d; --amber:#f5b942; --violet:#7c6bd9;
+    --shadow:0 10px 30px rgba(60,45,20,.10); --radius:18px;
+    --chip:#eef6f3;
+  }
+  html[data-theme="dark"]{
+    --bg:#10181a; --bg2:#0b1214; --surface:#182326; --surface2:#1d2c2f;
+    --ink:#eef6f3; --muted:#9db3ad; --line:#2a3d40;
+    --teal:#2dd4bf; --teal2:#5eead4; --coral:#fb8a66; --amber:#fbbf24; --violet:#a79bfa;
+    --shadow:0 10px 30px rgba(0,0,0,.35); --chip:#203638;
+  }
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:
+    radial-gradient(700px 380px at 90% -5%,rgba(245,185,66,.28),transparent 60%),
+    radial-gradient(650px 420px at -10% 10%,rgba(20,184,166,.22),transparent 60%),
+    linear-gradient(180deg,var(--bg),var(--bg2));color:var(--ink);min-height:100vh;line-height:1.55}
+  a{color:var(--teal)}
+  button,input,textarea,select{font:inherit;color:inherit}
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 16px 36px}
+
+  /* Header */
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 4px 18px}
+  .logo{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;font-weight:800;color:#fff;
+    background:linear-gradient(135deg,var(--teal),var(--violet));box-shadow:var(--shadow);transform:rotate(-3deg)}
+  .brand h1{font-size:30px;letter-spacing:-.5px;line-height:1.05}
+  .brand h1 span{color:var(--teal)}
+  .brand p{color:var(--muted);font-size:14px}
+  .head-actions{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .badge{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:7px 12px;border-radius:999px;
+    background:var(--amber);color:#3a2a05;border:1px dashed rgba(0,0,0,.25)}
+  .btn{border:1px solid var(--line);background:var(--surface);padding:10px 16px;border-radius:999px;cursor:pointer;font-weight:650;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+  .btn:hover{transform:translateY(-1px)}
+  .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+  html[data-theme="dark"] .btn.primary{color:#06231f}
+  .btn.coral{background:var(--coral);border-color:var(--coral);color:#fff}
+  .btn.small{padding:6px 12px;font-size:13px}
+  .btn.ghost{box-shadow:none}
+
+  .demo-note{background:var(--surface2);border:1.5px dashed var(--amber);border-radius:var(--radius);padding:14px 18px;margin-bottom:18px;font-size:14.5px}
+  .demo-note strong{color:var(--coral)}
+
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+  .stat b{font-size:28px;display:block;line-height:1}
+  .stat span{color:var(--muted);font-size:13px}
+  .stat:nth-child(1) b{color:var(--teal)} .stat:nth-child(2) b{color:var(--coral)}
+  .stat:nth-child(3) b{color:var(--violet)} .stat:nth-child(4) b{color:#d9930d}
+
+  /* Tabs */
+  nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tab{border:1px solid var(--line);background:var(--surface);padding:10px 18px;border-radius:999px;cursor:pointer;font-weight:700}
+  .tab.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+  .panel{display:none;background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:var(--shadow)}
+  .panel.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .panel h2{font-size:22px;margin-bottom:4px}
+  .panel .sub{color:var(--muted);font-size:14px;margin-bottom:16px}
+
+  label{font-size:13px;font-weight:700;display:block;margin:12px 0 5px}
+  input[type="text"],input[type="search"],input[type="datetime-local"],textarea,select{
+    width:100%;padding:11px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--surface2);outline:none}
+  input:focus,textarea:focus,select:focus{border-color:var(--teal2)}
+  textarea{min-height:96px;resize:vertical}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+  .row>*{flex:1;min-width:160px}
+  .row .btn{flex:0 0 auto}
+  .empty{color:var(--muted);text-align:center;padding:28px 12px;border:1.5px dashed var(--line);border-radius:14px;margin-top:14px}
+
+  /* Chat */
+  .chat-log{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow:auto;padding:6px 2px 14px}
+  .msg{align-self:flex-end;max-width:82%;background:linear-gradient(135deg,var(--teal),#0d9488);color:#fff;
+    padding:11px 15px;border-radius:18px 18px 4px 18px;box-shadow:0 4px 14px rgba(15,118,110,.25);word-wrap:break-word}
+  html[data-theme="dark"] .msg{color:#eafffb}
+  .msg time{display:block;font-size:11px;opacity:.8;margin-top:4px}
+  .msg .del{background:none;border:none;color:inherit;opacity:.75;cursor:pointer;font-size:12px;float:right;margin-left:10px}
+  .chat-form{display:flex;gap:10px}
+  .chat-form input{flex:1}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+
+  /* Notes */
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .chip{border:1px solid var(--line);background:var(--chip);padding:6px 14px;border-radius:999px;cursor:pointer;font-size:13.5px;font-weight:650}
+  .chip.active{background:var(--coral);color:#fff;border-color:var(--coral)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:6px}
+  .note{border:1px solid var(--line);border-top:5px solid var(--amber);border-radius:14px;padding:16px;background:var(--surface2)}
+  .note:nth-child(3n+2){border-top-color:var(--teal2)} .note:nth-child(3n){border-top-color:var(--violet)}
+  .note h3{font-size:17px;margin-bottom:6px;word-wrap:break-word}
+  .note p{font-size:14px;color:var(--muted);white-space:pre-wrap;word-wrap:break-word}
+  .tag{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+    background:var(--chip);padding:3px 10px;border-radius:999px;margin-bottom:8px}
+  .card-actions{display:flex;gap:8px;margin-top:12px}
+
+  /* Files & reminders & search */
+  .list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .item{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:13px 15px;background:var(--surface2);flex-wrap:wrap}
+  .item .icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:var(--chip);flex:0 0 auto}
+  .item .grow{flex:1;min-width:150px}
+  .item .grow b{display:block;word-break:break-all}
+  .item .grow span{font-size:13px;color:var(--muted)}
+  .item.done .grow b{text-decoration:line-through;color:var(--muted)}
+  .item input[type="checkbox"]{width:20px;height:20px;accent-color:var(--teal)}
+  input[type="file"]{width:100%;padding:14px;border:1.5px dashed var(--teal2);border-radius:12px;background:var(--surface2);cursor:pointer}
+  .search-group h3{margin:18px 0 4px;font-size:16px}
+  .search-group h3 span{color:var(--coral)}
+  mark{background:var(--amber);color:#3a2a05;padding:0 2px;border-radius:3px}
+
+  footer{text-align:center;color:var(--muted);font-size:14px;padding:26px 10px 6px}
+  footer .credit{font-weight:700;color:var(--ink)}
+
+  @media (max-width:720px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .brand h1{font-size:25px}
+    .panel{padding:17px}
+    .msg{max-width:92%}
+    .head-actions{margin-left:0}
+    .tab{padding:9px 14px;font-size:14px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="logo" aria-hidden="true">M</div>
+    <div class="brand">
+      <h1>My<span>Space</span></h1>
+      <p>Your private corner for notes, files &amp; reminders</p>
+    </div>
+    <div class="head-actions">
+      <span class="badge">Demo · Local mode</span>
+      <button class="btn" id="themeBtn" type="button" aria-label="Toggle light or dark theme">🌙 Dark</button>
+    </div>
+  </header>
+
+  <div class="demo-note" role="note">
+    <strong>Demo / local mode:</strong> everything you add here is saved only in this browser
+    (localStorage) — nothing is uploaded. In the full version, Google sign-in and Google Drive
+    backup connect here so your space syncs across devices.
+  </div>
+
+  <section class="stats" aria-label="Summary">
+    <div class="stat"><b id="statNotes">0</b><span>Notes</span></div>
+    <div class="stat"><b id="statChat">0</b><span>Self-chat messages</span></div>
+    <div class="stat"><b id="statFiles">0</b><span>Files listed</span></div>
+    <div class="stat"><b id="statReminders">0</b><span>Reminders pending</span></div>
+  </section>
+
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab active" data-tab="chat" type="button">💬 Self-Chat</button>
+    <button class="tab" data-tab="notes" type="button">🗒️ Notes</button>
+    <button class="tab" data-tab="files" type="button">📁 Files</button>
+    <button class="tab" data-tab="reminders" type="button">⏰ Reminders</button>
+    <button class="tab" data-tab="search" type="button">🔍 Search</button>
+  </nav>
+
+  <!-- SELF CHAT -->
+  <section class="panel active" id="panel-chat">
+    <h2>Private self-chat</h2>
+    <p class="sub">Message yourself — quick thoughts, links and reminders to future you. Only you, only this browser.</p>
+    <div class="chat-log" id="chatLog" aria-live="polite"></div>
+    <form class="chat-form" id="chatForm">
+      <input type="text" id="chatInput" placeholder="Write a message to yourself…" autocomplete="off" maxlength="1000">
+      <button class="btn primary" type="submit">Send</button>
+    </form>
+    <p class="hint">Press Enter to send. Messages are stored in localStorage on this device.</p>
+  </section>
+
+  <!-- NOTES -->
+  <section class="panel" id="panel-notes">
+    <h2>Notes &amp; collections</h2>
+    <p class="sub">Write notes and organise them into collections like Study, Work or Personal.</p>
+    <form id="noteForm">
+      <input type="hidden" id="noteId">
+      <label for="noteTitle">Title</label>
+      <input type="text" id="noteTitle" placeholder="e.g. Cloud Computing revision" maxlength="120" required>
+      <label for="noteBody">Note</label>
+      <textarea id="noteBody" placeholder="Write your note…" maxlength="5000"></textarea>
+      <div class="row">
+        <div>
+          <label for="noteCollection">Collection</label>
+          <input type="text" id="noteCollection" list="collectionList" placeholder="e.g. Study" maxlength="40">
+          <datalist id="collectionList"></datalist>
+        </div>
+        <button class="btn primary" type="submit" id="noteSubmit">Add note</button>
+        <button class="btn ghost" type="button" id="noteCancel" hidden>Cancel edit</button>
+      </div>
+    </form>
+    <div class="chips" id="collectionChips" aria-label="Filter by collection"></div>
+    <div class="grid" id="notesGrid"></div>
+    <div class="empty" id="notesEmpty" hidden>No notes here yet — add your first one above.</div>
+  </section>
+
+  <!-- FILES -->
+  <section class="panel" id="panel-files">
+    <h2>File list</h2>
+    <p class="sub">Keep a list of your important files. In this demo only the file details
+      (name, size, type, date) are saved locally — the file contents are never uploaded or stored.</p>
+    <label for="filePicker">Add files</label>
+    <input type="file" id="filePicker" multiple>
+    <p class="hint" id="fileSummary"></p>
+    <div class="list" id="fileList"></div>
+    <div class="empty" id="filesEmpty" hidden>No files listed yet — pick a file above to add its details.</div>
+  </section>
+
+  <!-- REMINDERS -->
+  <section class="panel" id="panel-reminders">
+    <h2>Reminders</h2>
+    <p class="sub">Small nudges for yourself, saved locally in this browser.</p>
+    <form id="reminderForm">
+      <div class="row">
+        <div>
+          <label for="reminderText">Reminder</label>
+          <input type="text" id="reminderText" placeholder="e.g. Submit assignment" maxlength="160" required>
+        </div>
+        <div>
+          <label for="reminderWhen">Date &amp; time</label>
+          <input type="datetime-local" id="reminderWhen">
+        </div>
+        <button class="btn coral" type="submit">Add reminder</button>
+      </div>
+    </form>
+    <div class="list" id="reminderList"></div>
+    <div class="empty" id="remindersEmpty" hidden>No reminders yet.</div>
+  </section>
+
+  <!-- SEARCH -->
+  <section class="panel" id="panel-search">
+    <h2>Offline search</h2>
+    <p class="sub">Search across your notes, self-chat messages and file list — works fully offline.</p>
+    <input type="search" id="searchInput" placeholder="Type to search everything…" autocomplete="off">
+    <div id="searchResults"></div>
+  </section>
+
+  <footer>
+    <div class="credit">Built by Sanjida Akter</div>
+    <div>MySpace demo — your data never leaves this browser.</div>
+  </footer>
+</div>
+
+<script>
+"use strict";
+var DATA_KEY = "myspace_v1_data";
+var THEME_KEY = "myspace_theme";
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function fmtDate(ts){
+  var d = new Date(ts);
+  return d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}) + ", " +
+         d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+}
+function fmtSize(bytes){
+  if (bytes == null || isNaN(bytes)) return "—";
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + " KB";
+  if (bytes < 1024*1024*1024) return (bytes/(1024*1024)).toFixed(1) + " MB";
+  return (bytes/(1024*1024*1024)).toFixed(2) + " GB";
+}
+function $(id){ return document.getElementById(id); }
+
+/* ---------- Theme ---------- */
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme", t);
+  $("themeBtn").textContent = t === "dark" ? "☀️ Light" : "🌙 Dark";
+  try { localStorage.setItem(THEME_KEY, t); } catch(e){}
+}
+(function initTheme(){
+  var saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch(e){}
+  if (!saved && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) saved = "dark";
+  applyTheme(saved === "dark" ? "dark" : "light");
+})();
+$("themeBtn").addEventListener("click", function(){
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+});
+
+/* ---------- Data ---------- */
+function seed(){
+  var now = Date.now();
+  return {
+    chat: [
+      {id:uid(), text:"Welcome to MySpace! This is your private self-chat. ✍️", ts:now-86400000},
+      {id:uid(), text:"Idea: keep quick thoughts here, longer things in Notes.", ts:now-82800000}
+    ],
+    notes: [
+      {id:uid(), title:"Welcome note", body:"This is a sample note. Edit or delete it, and add your own notes in collections like Study, Work or Personal.", collection:"Personal", ts:now-86400000},
+      {id:uid(), title:"Study checklist", body:"Revise lecture slides, practise past questions, then make a one-page summary.", collection:"Study", ts:now-43200000}
+    ],
+    files: [],
+    reminders: [
+      {id:uid(), text:"Try adding your own reminder", when:"", done:false, ts:now-3600000}
+    ]
+  };
+}
+function load(){
+  try {
+    var raw = localStorage.getItem(DATA_KEY);
+    if (!raw) { var s = seed(); localStorage.setItem(DATA_KEY, JSON.stringify(s)); return s; }
+    var d = JSON.parse(raw);
+    return { chat:d.chat||[], notes:d.notes||[], files:d.files||[], reminders:d.reminders||[] };
+  } catch(e){ return seed(); }
+}
+var data = load();
+function save(){ try { localStorage.setItem(DATA_KEY, JSON.stringify(data)); } catch(e){} }
+
+/* ---------- Tabs ---------- */
+var tabs = document.querySelectorAll(".tab");
+tabs.forEach(function(tab){
+  tab.addEventListener("click", function(){
+    tabs.forEach(function(t){ t.classList.remove("active"); });
+    tab.classList.add("active");
+    document.querySelectorAll(".panel").forEach(function(p){ p.classList.remove("active"); });
+    $("panel-" + tab.getAttribute("data-tab")).classList.add("active");
+    if (tab.getAttribute("data-tab") === "search") $("searchInput").focus();
+  });
+});
+
+/* ---------- Stats ---------- */
+function renderStats(){
+  $("statNotes").textContent = data.notes.length;
+  $("statChat").textContent = data.chat.length;
+  $("statFiles").textContent = data.files.length;
+  $("statReminders").textContent = data.reminders.filter(function(r){ return !r.done; }).length;
+}
+
+/* ---------- Self-chat ---------- */
+function renderChat(){
+  var log = $("chatLog");
+  if (!data.chat.length){
+    log.innerHTML = '<div class="empty">No messages yet — say hello to yourself below.</div>';
+  } else {
+    log.innerHTML = data.chat.map(function(m){
+      return '<div class="msg"><button class="del" data-del-chat="'+esc(m.id)+'" title="Delete message" aria-label="Delete message">✕</button>' +
+             esc(m.text) + '<time>' + esc(fmtDate(m.ts)) + '</time></div>';
+    }).join("");
+  }
+  log.scrollTop = log.scrollHeight;
+  log.querySelectorAll("[data-del-chat]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      data.chat = data.chat.filter(function(m){ return m.id !== btn.getAttribute("data-del-chat"); });
+      save(); renderChat(); renderStats();
+    });
+  });
+}
+$("chatForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var text = $("chatInput").value.trim();
+  if (!text) return;
+  data.chat.push({id:uid(), text:text, ts:Date.now()});
+  $("chatInput").value = "";
+  save(); renderChat(); renderStats();
+});
+
+/* ---------- Notes ---------- */
+var activeCollection = "All";
+function collections(){
+  var set = {};
+  data.notes.forEach(function(n){ if (n.collection) set[n.collection] = true; });
+  return Object.keys(set).sort();
+}
+function renderNotes(){
+  var cols = collections();
+  if (activeCollection !== "All" && cols.indexOf(activeCollection) === -1) activeCollection = "All";
+  $("collectionList").innerHTML = cols.map(function(c){ return '<option value="'+esc(c)+'">'; }).join("");
+  $("collectionChips").innerHTML = ["All"].concat(cols).map(function(c){
+    return '<button type="button" class="chip'+(c===activeCollection?" active":"")+'" data-col="'+esc(c)+'">'+esc(c)+'</button>';
+  }).join("");
+  $("collectionChips").querySelectorAll("[data-col]").forEach(function(chip){
+    chip.addEventListener("click", function(){ activeCollection = chip.getAttribute("data-col"); renderNotes(); });
+  });
+  var shown = data.notes.filter(function(n){ return activeCollection === "All" || n.collection === activeCollection; });
+  $("notesEmpty").hidden = shown.length > 0;
+  $("notesGrid").innerHTML = shown.slice().reverse().map(function(n){
+    return '<article class="note">' +
+      (n.collection ? '<span class="tag">'+esc(n.collection)+'</span>' : '') +
+      '<h3>'+esc(n.title)+'</h3><p>'+esc(n.body)+'</p>' +
+      '<p style="margin-top:8px;font-size:12px">'+esc(fmtDate(n.ts))+'</p>' +
+      '<div class="card-actions">' +
+        '<button type="button" class="btn small" data-edit-note="'+esc(n.id)+'">Edit</button>' +
+        '<button type="button" class="btn small ghost" data-del-note="'+esc(n.id)+'">Delete</button>' +
+      '</div></article>';
+  }).join("");
+  $("notesGrid").querySelectorAll("[data-del-note]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      data.notes = data.notes.filter(function(n){ return n.id !== btn.getAttribute("data-del-note"); });
+      save(); renderNotes(); renderStats();
+    });
+  });
+  $("notesGrid").querySelectorAll("[data-edit-note]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var n = data.notes.filter(function(x){ return x.id === btn.getAttribute("data-edit-note"); })[0];
+      if (!n) return;
+      $("noteId").value = n.id; $("noteTitle").value = n.title;
+      $("noteBody").value = n.body; $("noteCollection").value = n.collection || "";
+      $("noteSubmit").textContent = "Save changes"; $("noteCancel").hidden = false;
+      $("noteTitle").focus(); window.scrollTo({top:0, behavior:"smooth"});
+    });
+  });
+}
+function resetNoteForm(){
+  $("noteForm").reset(); $("noteId").value = "";
+  $("noteSubmit").textContent = "Add note"; $("noteCancel").hidden = true;
+}
+$("noteCancel").addEventListener("click", resetNoteForm);
+$("noteForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var title = $("noteTitle").value.trim();
+  if (!title) return;
+  var id = $("noteId").value;
+  var payload = { title:title, body:$("noteBody").value.trim(),
+                  collection:$("noteCollection").value.trim() || "Personal" };
+  if (id){
+    data.notes.forEach(function(n){ if (n.id === id){ n.title=payload.title; n.body=payload.body; n.collection=payload.collection; } });
+  } else {
+    data.notes.push({id:uid(), title:payload.title, body:payload.body, collection:payload.collection, ts:Date.now()});
+  }
+  save(); resetNoteForm(); renderNotes(); renderStats();
+});
+
+/* ---------- Files (metadata only) ---------- */
+function fileIcon(type, name){
+  var t = (type || "") + " " + (name || "");
+  if (/image/i.test(t)) return "🖼️";
+  if (/pdf/i.test(t)) return "📕";
+  if (/audio|mp3|wav/i.test(t)) return "🎵";
+  if (/video|mp4/i.test(t)) return "🎬";
+  if (/zip|rar|tar/i.test(t)) return "🗜️";
+  if (/text|doc/i.test(t)) return "📄";
+  return "📁";
+}
+function renderFiles(){
+  $("filesEmpty").hidden = data.files.length > 0;
+  var total = data.files.reduce(function(sum,f){ return sum + (f.size || 0); }, 0);
+  $("fileSummary").textContent = data.files.length
+    ? data.files.length + " file(s) listed · " + fmtSize(total) + " total (details only, contents not stored)"
+    : "";
+  $("fileList").innerHTML = data.files.slice().reverse().map(function(f){
+    return '<div class="item"><div class="icon">'+fileIcon(f.type,f.name)+'</div>' +
+      '<div class="grow"><b>'+esc(f.name)+'</b><span>'+esc(fmtSize(f.size))+' · '+esc(f.type||"unknown type")+' · added '+esc(fmtDate(f.ts))+'</span></div>' +
+      '<button type="button" class="btn small ghost" data-del-file="'+esc(f.id)+'">Delete</button></div>';
+  }).join("");
+  $("fileList").querySelectorAll("[data-del-file]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      data.files = data.files.filter(function(f){ return f.id !== btn.getAttribute("data-del-file"); });
+      save(); renderFiles(); renderStats();
+    });
+  });
+}
+$("filePicker").addEventListener("change", function(e){
+  var picked = Array.prototype.slice.call(e.target.files || []);
+  picked.forEach(function(f){
+    data.files.push({id:uid(), name:f.name, size:f.size, type:f.type || "", ts:Date.now()});
+  });
+  e.target.value = "";
+  save(); renderFiles(); renderStats();
+});
+
+/* ---------- Reminders ---------- */
+function renderReminders(){
+  $("remindersEmpty").hidden = data.reminders.length > 0;
+  var sorted = data.reminders.slice().sort(function(a,b){
+    if (a.done !== b.done) return a.done ? 1 : -1;
+    return (a.when || "9999") < (b.when || "9999") ? -1 : 1;
+  });
+  $("reminderList").innerHTML = sorted.map(function(r){
+    var whenText = r.when ? fmtDate(new Date(r.when).getTime()) : "No date set";
+    return '<div class="item'+(r.done?" done":"")+'">' +
+      '<input type="checkbox" data-done-reminder="'+esc(r.id)+'" '+(r.done?"checked":"")+' aria-label="Mark reminder done">' +
+      '<div class="grow"><b>'+esc(r.text)+'</b><span>⏰ '+esc(whenText)+'</span></div>' +
+      '<button type="button" class="btn small ghost" data-del-reminder="'+esc(r.id)+'">Delete</button></div>';
+  }).join("");
+  $("reminderList").querySelectorAll("[data-done-reminder]").forEach(function(box){
+    box.addEventListener("change", function(){
+      data.reminders.forEach(function(r){ if (r.id === box.getAttribute("data-done-reminder")) r.done = box.checked; });
+      save(); renderReminders(); renderStats();
+    });
+  });
+  $("reminderList").querySelectorAll("[data-del-reminder]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      data.reminders = data.reminders.filter(function(r){ return r.id !== btn.getAttribute("data-del-reminder"); });
+      save(); renderReminders(); renderStats();
+    });
+  });
+}
+$("reminderForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var text = $("reminderText").value.trim();
+  if (!text) return;
+  data.reminders.push({id:uid(), text:text, when:$("reminderWhen").value || "", done:false, ts:Date.now()});
+  $("reminderForm").reset();
+  save(); renderReminders(); renderStats();
+});
+
+/* ---------- Offline search ---------- */
+function highlight(text, q){
+  var safe = esc(text);
+  if (!q) return safe;
+  var idx = safe.toLowerCase().indexOf(esc(q).toLowerCase());
+  if (idx === -1) return safe;
+  return safe.slice(0,idx) + "<mark>" + safe.slice(idx, idx + esc(q).length) + "</mark>" + safe.slice(idx + esc(q).length);
+}
+function renderSearch(){
+  var q = $("searchInput").value.trim().toLowerCase();
+  var box = $("searchResults");
+  if (!q){ box.innerHTML = '<div class="empty">Start typing to search your notes, messages and files.</div>'; return; }
+  var notes = data.notes.filter(function(n){
+    return (n.title+" "+n.body+" "+(n.collection||"")).toLowerCase().indexOf(q) !== -1; });
+  var chat = data.chat.filter(function(m){ return m.text.toLowerCase().indexOf(q) !== -1; });
+  var files = data.files.filter(function(f){
+    return (f.name+" "+(f.type||"")).toLowerCase().indexOf(q) !== -1; });
+  if (!notes.length && !chat.length && !files.length){
+    box.innerHTML = '<div class="empty">No results for “'+esc(q)+'”.</div>'; return;
+  }
+  var html = "";
+  if (notes.length){
+    html += '<div class="search-group"><h3>🗒️ Notes <span>('+notes.length+')</span></h3><div class="list">' +
+      notes.map(function(n){
+        return '<div class="item"><div class="grow"><b>'+highlight(n.title,q)+'</b><span>'+
+               highlight((n.collection?n.collection+" · ":"")+n.body, q)+'</span></div></div>';
+      }).join("") + '</div></div>';
+  }
+  if (chat.length){
+    html += '<div class="search-group"><h3>💬 Self-chat <span>('+chat.length+')</span></h3><div class="list">' +
+      chat.map(function(m){
+        return '<div class="item"><div class="grow"><b>'+highlight(m.text,q)+'</b><span>'+esc(fmtDate(m.ts))+'</span></div></div>';
+      }).join("") + '</div></div>';
+  }
+  if (files.length){
+    html += '<div class="search-group"><h3>📁 Files <span>('+files.length+')</span></h3><div class="list">' +
+      files.map(function(f){
+        return '<div class="item"><div class="icon">'+fileIcon(f.type,f.name)+'</div><div class="grow"><b>'+
+               highlight(f.name,q)+'</b><span>'+esc(fmtSize(f.size))+' · '+esc(f.type||"unknown type")+'</span></div></div>';
+      }).join("") + '</div></div>';
+  }
+  box.innerHTML = html;
+}
+$("searchInput").addEventListener("input", renderSearch);
+
+/* ---------- Init ---------- */
+renderChat(); renderNotes(); renderFiles(); renderReminders(); renderSearch(); renderStats();
+</script>
+</body>
+</html>
