@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MySpace — Personal Notes &amp; File Storage</title>
-<meta name="description" content="MySpace demo: private self-chat, notes with collections, file list, offline search and reminders. Data stays in your browser.">
+<title>Daily Notes — Personal Notes &amp; File Storage</title>
+<meta name="description" content="Daily Notes demo: private self-chat, notes with collections, file list, offline search and reminders. Data stays in your browser.">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   :root{
@@ -245,14 +245,14 @@
 
   <footer>
     <div class="credit">Built by Sanjida Akter</div>
-    <div>MySpace demo — your data never leaves this browser.</div>
+    <div>Daily Notes demo — your data never leaves this browser.</div>
   </footer>
 </div>
 
 <script>
 "use strict";
-var DATA_KEY = "myspace_v1_data";
-var THEME_KEY = "myspace_theme";
+var DATA_KEY = "daily-notes_v1_data";
+var THEME_KEY = "daily-notes_theme";
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
@@ -292,7 +292,7 @@ function seed(){
   var now = Date.now();
   return {
     chat: [
-      {id:uid(), text:"Welcome to MySpace! This is your private self-chat. ✍️", ts:now-86400000},
+      {id:uid(), text:"Welcome to Daily Notes! This is your private self-chat. ✍️", ts:now-86400000},
       {id:uid(), text:"Idea: keep quick thoughts here, longer things in Notes.", ts:now-82800000}
     ],
     notes: [
