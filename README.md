@@ -1,4 +1,4 @@
-# MySpace — Personal Notes & File Storage Web App
+# Daily Notes — Personal Notes & File Storage Web App
 
 A private self-chat, notes and file-storage web app. Sign in with Google,
 write notes, store files, and back everything up to Google Drive.
